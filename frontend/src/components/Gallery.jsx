@@ -44,7 +44,7 @@ export default function Gallery() {
         </nav>
 
         <footer className="gallery-footer">
-          <span>pick any memory to watch it come alive ✦</span>
+          <span>pick any memory to watch it come alive</span>
         </footer>
       </main>
     </div>
