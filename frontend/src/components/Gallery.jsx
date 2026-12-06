@@ -1,18 +1,10 @@
 import { PORTRAITS } from "../data/portraits";
+import AsciiBackdrop from "./AsciiBackdrop";
 
 export default function Gallery() {
   return (
     <div className="gallery-shell">
-      <div className="ambient-bg" aria-hidden="true">
-        <span className="orb orb-1" />
-        <span className="orb orb-2" />
-        <span className="orb orb-3" />
-        <span className="float-mark m1">✦</span>
-        <span className="float-mark m2">♡</span>
-        <span className="float-mark m3">✧</span>
-        <span className="float-mark m4">♡</span>
-        <span className="float-mark m5">✦</span>
-      </div>
+      <AsciiBackdrop />
 
       <main className="gallery">
         <header className="hero">
