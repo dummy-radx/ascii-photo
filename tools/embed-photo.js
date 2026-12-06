@@ -10,14 +10,15 @@ const path = require("path");
 
 const file = process.argv[2];
 if (!file || !fs.existsSync(file)) {
-  console.error("Usage: node tools/embed-photo.js <photo.jpg|photo.png>");
+  console.error("Usage: node tools/embed-photo.js <photo.jpg|photo.png> [output.js]");
   process.exit(1);
 }
 const ext = path.extname(file).slice(1).toLowerCase().replace("jpg", "jpeg");
 const base64 = fs.readFileSync(file).toString("base64");
 
 const root = path.join(__dirname, "..");
-const out = path.join(root, "my-portrait.js");
+const outName = process.argv[3] || "my-portrait.js";
+const out = path.isAbsolute(outName) ? outName : path.join(root, outName);
 const readSettings = (f) => {
   if (!fs.existsSync(f)) return null;
   const m = fs.readFileSync(f, "utf8").match(/window\.PORTRAIT_SETTINGS = (\{[\s\S]*?\n\});/);
@@ -33,4 +34,4 @@ fs.writeFileSync(
   `window.PORTRAIT_SETTINGS = ${settings};\n\n` +
   `window.PORTRAIT_SRC = "data:image/${ext};base64,${base64}";\n`
 );
-console.log(`Wrote my-portrait.js (${Math.round(fs.statSync(out).size / 1024)} KB)`);
+console.log(`Wrote ${path.basename(out)} (${Math.round(fs.statSync(out).size / 1024)} KB)`);
