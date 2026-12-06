@@ -151,12 +151,12 @@ body.gallery-page {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 860px;
+  max-width: 880px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: clamp(14px, 2.6vh, 26px);
+  gap: clamp(10px, 2vh, 22px);
 }
 
 .hero {
@@ -205,7 +205,7 @@ body.gallery-page {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(8px, 1.5vh, 14px);
+  gap: clamp(7px, 1.25vh, 12px);
 }
 
 .photo-card {
@@ -214,9 +214,9 @@ body.gallery-page {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: clamp(12px, 2.2vh, 20px) 10px;
-  border-radius: 16px;
+  gap: 2px;
+  padding: clamp(9px, 1.6vh, 16px) 8px;
+  border-radius: 15px;
   background: rgba(255, 252, 249, 0.76);
   border: 1px solid rgba(217, 165, 156, 0.38);
   box-shadow:
@@ -273,11 +273,11 @@ body.gallery-page {
 }
 
 @media (max-width: 640px) {
-  .gallery-shell { padding: 14px 14px; }
-  .gallery { gap: 12px; }
-  .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .photo-card { padding: 10px 6px; border-radius: 14px; }
-  .card-title { font-size: 16px; }
+  .gallery-shell { padding: 12px 12px; }
+  .gallery { gap: 10px; }
+  .photo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .photo-card { padding: 8px 4px; border-radius: 12px; }
+  .card-title { font-size: 14px; }
   .portrait-nav { gap: 6px; }
   .nav-pill, .back-link { padding: 8px 12px; font-size: 12px; }
 }
