@@ -22,4 +22,18 @@ export const PORTRAITS = [
   { id: "9", num: "09", title: "Image 9", src: "/images/image-9.jpeg" },
   { id: "10", num: "10", title: "Image 10", src: "/images/image-10.jpeg" },
   { id: "11", num: "11", title: "Image 11", src: "/images/image-11.jpg" },
+  {
+    id: "12",
+    num: "12",
+    title: "Image 12",
+    src: "/images/image-12.svg",
+    settings: {
+      eyes: [],
+      face: { x: 0.5, y: 0.5, w: 0.5, h: 0.5 },
+      wind: { x: 0, y: 0 },
+      body: [],
+      hand: [],
+      fingers: [],
+    },
+  },
 ];

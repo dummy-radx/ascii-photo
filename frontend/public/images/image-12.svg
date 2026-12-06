@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#000000" />
+
+  <!-- Glowing heart -->
+  <path
+    d="M600 300 C600 300 475 220 475 145 C475 100 512 72 552 72 C578 72 595 88 600 102 C605 88 622 72 648 72 C688 72 725 100 725 145 C725 220 600 300 600 300 Z"
+    fill="#ff7597"
+  />
+  <path
+    d="M555 112 C532 112 515 128 515 150 C515 170 532 192 558 214"
+    fill="none"
+    stroke="#ffd6e0"
+    stroke-width="14"
+    stroke-linecap="round"
+  />
+
+  <!-- Main message: thick high-contrast strokes so ASCII renders every letter clearly -->
+  <text
+    x="600"
+    y="455"
+    text-anchor="middle"
+    font-family="Arial Black, Impact, Helvetica Neue, sans-serif"
+    font-weight="900"
+    font-size="118"
+    letter-spacing="10"
+    fill="#fff4f2"
+  >I LOVE YOU</text>
+
+  <text
+    x="600"
+    y="595"
+    text-anchor="middle"
+    font-family="Arial Black, Impact, Helvetica Neue, sans-serif"
+    font-weight="900"
+    font-size="136"
+    letter-spacing="18"
+    fill="#ff9eb5"
+  >BABY</text>
+
+  <!-- Subtle divider bar -->
+  <rect x="330" y="655" width="540" height="10" rx="5" fill="#d98a84" />
+
+  <text
+    x="600"
+    y="780"
+    text-anchor="middle"
+    font-family="Arial Black, Impact, Helvetica Neue, sans-serif"
+    font-weight="900"
+    font-size="88"
+    letter-spacing="7"
+    fill="#ffe2c6"
+  >HAPPY 10 MONTHS</text>
+</svg>
