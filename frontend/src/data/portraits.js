@@ -1,0 +1,25 @@
+export const DEFAULT_PORTRAIT_SETTINGS = {
+  eyes: [
+    { x: 0.40, y: 0.36, w: 0.07, h: 0.04 },
+    { x: 0.56, y: 0.36, w: 0.07, h: 0.04 },
+  ],
+  face: { x: 0.48, y: 0.45, w: 0.16, h: 0.28 },
+  wind: { x: 1, y: -0.2 },
+  body: [],
+  hand: [],
+  fingers: [],
+};
+
+export const PORTRAITS = [
+  { id: "1", num: "01", title: "Image 1", src: "/images/image-1.jpg" },
+  { id: "2", num: "02", title: "Image 2", src: "/images/image-2.jpg" },
+  { id: "3", num: "03", title: "Image 3", src: "/images/image-3.jpg" },
+  { id: "4", num: "04", title: "Image 4", src: "/images/image-4.jpg" },
+  { id: "5", num: "05", title: "Image 5", src: "/images/image-5.jpg" },
+  { id: "6", num: "06", title: "Image 6", src: "/images/image-6.jpeg" },
+  { id: "7", num: "07", title: "Image 7", src: "/images/image-7.jpeg" },
+  { id: "8", num: "08", title: "Image 8", src: "/images/image-8.jpeg" },
+  { id: "9", num: "09", title: "Image 9", src: "/images/image-9.jpeg" },
+  { id: "10", num: "10", title: "Image 10", src: "/images/image-10.jpeg" },
+  { id: "11", num: "11", title: "Image 11", src: "/images/image-11.jpg" },
+];

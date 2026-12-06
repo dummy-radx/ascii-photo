@@ -1,35 +1,38 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import { PORTRAITS } from "./data/portraits";
+import Gallery from "./components/Gallery";
+import PortraitView from "./components/PortraitView";
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+function getPortraitIdFromHash() {
+  const match = window.location.hash.match(/^#\/image\/(\d+)$/);
+  return match ? match[1] : null;
 }
 
-export default App
+export default function App() {
+  const [portraitId, setPortraitId] = useState(getPortraitIdFromHash);
+
+  useEffect(() => {
+    const onHashChange = () => setPortraitId(getPortraitIdFromHash());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  const activePortrait = portraitId
+    ? PORTRAITS.find((p) => p.id === portraitId) || null
+    : null;
+
+  useEffect(() => {
+    if (activePortrait) {
+      document.body.classList.remove("gallery-page");
+    } else {
+      document.body.classList.add("gallery-page");
+      document.title = "For Sreeparna ♡";
+    }
+  }, [activePortrait]);
+
+  if (activePortrait) {
+    return <PortraitView key={activePortrait.id} portrait={activePortrait} />;
+  }
+
+  return <Gallery />;
+}

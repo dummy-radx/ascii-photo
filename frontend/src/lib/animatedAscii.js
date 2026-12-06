@@ -8,9 +8,7 @@
  *
  * Plain JavaScript, no libraries, no build step. MIT licensed.
  */
-(() => {
-  "use strict";
-
+export function mountAsciiPortrait(canvas, { src, settings: initialSettings = {}, toastEl = null } = {}) {
   // ---------- Settings you can tweak ----------
   // Light → dense. Plain keyboard characters, sorted by how much "ink" they use.
   const RAMP = "  .:-~=+*?!7%8@0";   // a space means "leave this spot black"
@@ -22,10 +20,11 @@
   const REVEAL_SECONDS = 3.4;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const canvas = document.getElementById("portrait");
   const ctx = canvas.getContext("2d");
 
-  let settings = window.PORTRAIT_SETTINGS || {};
+  let destroyed = false;
+  let rafId = 0;
+  let settings = initialSettings || {};
   let theme = localStorage.getItem("ascii-theme") || "dark"; // "dark" | "paper"
   let image = null;
   let cells = [];        // every visible character of the portrait
@@ -378,7 +377,8 @@
 
   // ---------- Draw one frame ----------
   function frame(now) {
-    requestAnimationFrame(frame);
+    if (destroyed) return;
+    rafId = requestAnimationFrame(frame);
     const W = window.innerWidth, H = window.innerHeight;
     const t = (now - startTime) / 1000;
     const motion = calib && !calib.done ? 0 : reduceMotion ? 0.2 : 1;   // hold still during set-up
@@ -651,40 +651,43 @@
   }
 
   // ---------- Loading photos ----------
-  function load(src, newSettings) {
+  function load(imgSrc, newSettings) {
     const img = new Image();
     img.onload = () => {
+      if (destroyed) return;
       image = img;
       if (newSettings) settings = newSettings;
       startTime = performance.now();
       build();
     };
-    img.src = src;
+    img.src = imgSrc;
   }
 
   // ---------- Choosing a photo in the browser ----------
   // Nothing is uploaded anywhere: the photo is read and drawn right here on your computer.
-  const welcome = document.getElementById("welcome");
-  const toast = document.getElementById("toast");
-  const showToast = (html) => { toast.innerHTML = html; toast.hidden = !html; };
+  const toast = toastEl;
+  const showToast = (html) => {
+    if (!toast) return;
+    toast.innerHTML = html;
+    toast.hidden = !html;
+  };
 
   function loadFile(file) {
     if (!file || !file.type.startsWith("image/")) return;
     const reader = new FileReader();
     reader.onload = () => {
-      // A new photo: keep the wind/clothing defaults, but eyes and hand are unknown until set up.
-      const base = window.PORTRAIT_SETTINGS || {};
+      if (destroyed) return;
+      const base = initialSettings || {};
       load(reader.result, { face: base.face || { x: 0.5, y: 0.42, w: 0.18, h: 0.28 }, wind: base.wind });
-      if (welcome) welcome.hidden = true;
       showToast("Photo loaded. Press <b>C</b> and click your eyes and chin to switch on blinking and eye-tracking.");
-      setTimeout(() => { if (!calib) showToast(""); }, 8000);
+      setTimeout(() => { if (!destroyed && !calib) showToast(""); }, 8000);
     };
     reader.readAsDataURL(file);
   }
-  window.addEventListener("dragover", (e) => e.preventDefault());
-  window.addEventListener("drop", (e) => { e.preventDefault(); loadFile(e.dataTransfer.files[0]); });
-  const picker = document.getElementById("picker");
-  if (picker) picker.addEventListener("change", () => loadFile(picker.files[0]));
+  const onDragOver = (e) => e.preventDefault();
+  const onDrop = (e) => { e.preventDefault(); loadFile(e.dataTransfer.files[0]); };
+  window.addEventListener("dragover", onDragOver);
+  window.addEventListener("drop", onDrop);
 
   // ---------- Set-up mode (press C): click left eye, right eye, chin ----------
   let calib = null;
@@ -725,17 +728,17 @@
     if (!mouse.active && mouse.presence < 0.05) { mouse.sx = x; mouse.sy = y; }  // no swoop in from far away
     mouse.x = x; mouse.y = y; mouse.active = true;
   };
-  window.addEventListener("pointermove", (e) => setMouse(e.clientX, e.clientY));
-  document.addEventListener("pointerleave", () => { mouse.active = false; });
-  window.addEventListener("blur", () => { mouse.active = false; });
-  window.addEventListener("pointerdown", (e) => {
-    if (e.target.closest && e.target.closest("#welcome, #toast pre")) return;
+  const onPointerMove = (e) => setMouse(e.clientX, e.clientY);
+  const onPointerLeave = () => { mouse.active = false; };
+  const onBlur = () => { mouse.active = false; };
+  const onPointerDown = (e) => {
+    if (e.target.closest && e.target.closest(".back-link, .portrait-nav, #toast pre")) return;
     if (calib && calib.done) { calib = null; showToast(""); return; }
     if (calib) { calibClick(e.clientX, e.clientY); return; }
     setMouse(e.clientX, e.clientY);
     ripples.push({ x: e.clientX, y: e.clientY, t: (performance.now() - startTime) / 1000 });
-  });
-  window.addEventListener("keydown", (e) => {
+  };
+  const onKeyDown = (e) => {
     const k = e.key.toLowerCase();
     if (k === "t") { theme = theme === "dark" ? "paper" : "dark"; localStorage.setItem("ascii-theme", theme); applyTheme(); }
     if (k === "s") {   // save the current frame
@@ -750,12 +753,33 @@
     if (k === "d") debug = !debug;
     if (k === "c") startCalib();
     if (k === "escape" && calib) { calib = null; showToast(""); }
-  });
+  };
   let resizeTimer;
-  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(build, 150); });
+  const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(build, 150); };
 
-  build();   // size the canvas right away, even before a photo is chosen
-  if (window.PORTRAIT_SRC) load(window.PORTRAIT_SRC);
-  else if (welcome) welcome.hidden = false;   // no photo yet: show the "choose a photo" screen
-  requestAnimationFrame(frame);
-})();
+  window.addEventListener("pointermove", onPointerMove);
+  document.addEventListener("pointerleave", onPointerLeave);
+  window.addEventListener("blur", onBlur);
+  window.addEventListener("pointerdown", onPointerDown);
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("resize", onResize);
+
+  build();
+  if (src) load(src);
+  rafId = requestAnimationFrame(frame);
+
+  return function destroy() {
+    destroyed = true;
+    cancelAnimationFrame(rafId);
+    clearTimeout(resizeTimer);
+    window.removeEventListener("dragover", onDragOver);
+    window.removeEventListener("drop", onDrop);
+    window.removeEventListener("pointermove", onPointerMove);
+    document.removeEventListener("pointerleave", onPointerLeave);
+    window.removeEventListener("blur", onBlur);
+    window.removeEventListener("pointerdown", onPointerDown);
+    window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("resize", onResize);
+    delete document.body.dataset.theme;
+  };
+}
